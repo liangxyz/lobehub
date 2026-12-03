@@ -13,7 +13,6 @@ import {
   ContainerIcon,
   CreditCard,
   Database,
-  EllipsisIcon,
   EthernetPort,
   FlaskConical,
   GaugeIcon,
@@ -28,6 +27,7 @@ import {
   PaletteIcon,
   ScrollText,
   Sparkles,
+  Stethoscope,
   TagIcon,
   TerminalSquare,
   Trash2,
@@ -225,6 +225,13 @@ export const useWorkspaceSettingCategory = (): WorkspaceSettingCategoryGroup[] =
               key: WorkspaceSettingsTabs.Plans,
               label: tSubscription('tab.plans'),
             },
+            // An optional business tab, sold alongside the subscription: listed
+            // only where its slot supplies a label.
+            codingPlansTab && {
+              icon: CodeXmlIcon,
+              key: WorkspaceSettingsTabs.CodingPlans,
+              label: codingPlansTab.label,
+            },
             {
               icon: ChartPieIcon,
               key: WorkspaceSettingsTabs.Usage,
@@ -300,12 +307,6 @@ export const useWorkspaceSettingCategory = (): WorkspaceSettingCategoryGroup[] =
               key: WorkspaceSettingsTabs.SubscriptionAccounts,
               label: t('tab.subscriptionAccounts'),
             },
-            // An optional business tab: listed only where its slot supplies a label.
-            codingPlansTab && {
-              icon: CodeXmlIcon,
-              key: WorkspaceSettingsTabs.CodingPlans,
-              label: codingPlansTab.label,
-            },
             // Environments & Vault, always there: what a run starts from and
             // the secrets it reads, in one place. An environment is a definition,
             // written down before anything runs it, so it needs no drive.
@@ -378,7 +379,7 @@ export const useWorkspaceSettingCategory = (): WorkspaceSettingCategoryGroup[] =
           title: t('group.data'),
         },
         // App preferences of the account set — low-frequency, so the sidebar
-        // starts it collapsed. Advanced and Labs are user preferences; OAuth
+        // starts it collapsed. Diagnostics (desktop only) and Labs are user preferences; OAuth
         // apps keep their Labs gate.
         {
           items: [
@@ -394,10 +395,10 @@ export const useWorkspaceSettingCategory = (): WorkspaceSettingCategoryGroup[] =
               key: SettingsTabs.SystemTools,
               label: t('tab.systemTools'),
             },
-            {
-              icon: EllipsisIcon,
+            isDesktop && {
+              icon: Stethoscope,
               key: WorkspaceSettingsTabs.Advanced,
-              label: t('tab.advanced'),
+              label: t('tab.diagnostics'),
             },
             enableOAuthApps && {
               icon: AppWindowIcon,

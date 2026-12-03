@@ -1,5 +1,10 @@
 import type { AgentRunLlmExecutor, AgentState } from '@lobechat/agent-runtime';
-import { AgentRuntime, findInMessages, GeneralChatAgent } from '@lobechat/agent-runtime';
+import {
+  AgentRuntime,
+  findInMessages,
+  GeneralChatAgent,
+  resolveRunRootAgentId,
+} from '@lobechat/agent-runtime';
 import {
   AGENT_ACCOUNT_OUTBOUND_AUDIT,
   createAgentAccountOutboundAudit,
@@ -245,6 +250,7 @@ export async function createAgentRuntime(
     abortSignal,
     agentState,
     bindAgentDocumentIndex,
+    bindSandboxContext,
     bindSkillIndex,
     operationId,
     stepIndex,
@@ -260,6 +266,7 @@ export async function createAgentRuntime(
      */
     agentState?: any;
     bindAgentDocumentIndex?: RuntimeExecutorContext['bindAgentDocumentIndex'];
+    bindSandboxContext?: RuntimeExecutorContext['bindSandboxContext'];
     bindSkillIndex?: RuntimeExecutorContext['bindSkillIndex'];
     operationId: string;
     stepIndex: number;
@@ -339,6 +346,7 @@ export async function createAgentRuntime(
   const executorContext: RuntimeExecutorContext = {
     abortSignal,
     bindAgentDocumentIndex,
+    bindSandboxContext,
     bindSkillIndex,
     // The factory may be a Graph-aware dispatcher that still returns the
     // default agent for ordinary conversations. Keep the early visible
@@ -351,6 +359,7 @@ export async function createAgentRuntime(
     // can exist. Deferring to the terminal `visible_output_end` lets loading
     // cover the export and the card land with `agent_runtime_end`.
     agentShareVisitor: principal?.actor?.shareVisitor,
+    billingAgentId: resolveRunRootAgentId(state?.origin),
     allowEarlyFinalAnswerVisibleOutputEnd:
       agent instanceof GeneralChatAgent && !stateHasEntityFileEdits(agentState),
     botContext: principal?.actor?.bot,

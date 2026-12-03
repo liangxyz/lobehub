@@ -1,5 +1,5 @@
 import { isHeterogeneousAgentModelId } from '@lobechat/const';
-import { isRemoteHeterogeneousType } from '@lobechat/heterogeneous-agents';
+import { isExternalAgentType } from '@lobechat/heterogeneous-agents';
 import type {
   ChatTopic,
   ChatTopicMetadata,
@@ -68,9 +68,8 @@ export const resolveDesktopDeviceHints = async (
 
   const agent = agentByIdSelectors.getAgentById(agentId)(agentState);
   // Legacy agents may be identified only by `model: '<cli-type>'` (no stored
-  // provider yet) and the server still routes those to the external-CLI path. A
-  // provider-only discriminator would let the `auto` default below swallow this
-  // desktop's device hints, sending the run to the cloud sandbox instead.
+  // provider yet) and the server still routes those to the external-CLI path, so
+  // they must resolve their target as hetero agents below.
   const isModelOnlyHetero = isHeterogeneousAgentModelId(
     agentByIdSelectors.getAgentModelById(agentId)(agentState),
   );
@@ -122,9 +121,8 @@ export const resolveDesktopDeviceHints = async (
     },
     getTopicBoundDeviceId(topic, agentId),
     getElectronStoreState().gatewayDeviceInfo?.deviceId,
-    { isHetero },
   );
-  const isPlatformTask = isRemoteHeterogeneousType(agencyConfig?.heterogeneousProvider?.type ?? '');
+  const isPlatformTask = isExternalAgentType(agencyConfig?.heterogeneousProvider?.type ?? '');
   const executionTarget = resolveExecutionTarget(agencyConfig, {
     clientExecutionAvailable: true,
     // this request goes through the device-gateway

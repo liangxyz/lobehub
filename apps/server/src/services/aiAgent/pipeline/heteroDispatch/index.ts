@@ -1,6 +1,6 @@
 import {
   HETEROGENEOUS_PROVIDER_BINDING_LOCAL_ONLY_ERROR,
-  isRemoteHeterogeneousType,
+  isExternalAgentType,
 } from '@lobechat/heterogeneous-agents';
 import type { ExecAgentResult } from '@lobechat/types';
 import { ChatErrorType, resolveHeterogeneousRuntimeConfig } from '@lobechat/types';
@@ -33,7 +33,7 @@ const log = debug('lobe-server:ai-agent-service');
 
 /**
  * Stage 3.5 of {@link AiAgentService.execAgent}: heterogeneous-agent early
- * exit. Local CLI and remote platform agents bypass the server-side LLM
+ * exit. Local CLI and external agents bypass the server-side LLM
  * pipeline — after topic + message creation we hand off to the device gateway
  * (desktop) or cloud sandbox, which will push events back via `heteroIngest` /
  * `heteroFinish` (amp / claude-code / codebuddy / codex / cursor / droid /
@@ -73,7 +73,7 @@ const dispatchHeteroAgentImpl = async (
     topicStartOwnerOperationId,
   } = input;
 
-  const isRemoteHetero = isRemoteHeterogeneousType(heteroType);
+  const isRemoteHetero = isExternalAgentType(heteroType);
   const { shareGate } = ctx;
   // A share visitor's run executes as the creator but streams only to the
   // visitor: the gateway registers the op under this id, the token it returns
@@ -172,20 +172,33 @@ const dispatchHeteroAgentImpl = async (
   //   the builder finds no criteria to file evidence against. It never throws,
   //   and neither the preparation nor the routing reads the plan;
   // - the run preparation: resume session, operation JWT, topic repos, GitHub
-  //   token, recovery history, sandbox placement, system contexts and the CLI
-  //   request (the JWT is still minted only after the row above persisted);
+  //   token (sandbox runs only, so it waits for the routing), recovery
+  //   history, sandbox placement, system contexts and the CLI request (the
+  //   JWT is still minted only after the row above persisted);
   // - the routing: execution plans and device workspaces, reads only.
   // A failure rethrows in this order, the order they used to run in.
+  const routingPromise = traceHeteroStage('resolve_routing', () =>
+    resolveHeteroRouting(deps, ctx, input),
+  );
   const [, prepared, routing] = await settleInOrder([
     traceHeteroStage('wait_verify_plan', () => completionLifecycle.waitForVerifyPlan(operationId)),
-    traceHeteroStage('prepare', () => prepareHeteroRun(deps, ctx, input, operationId)),
-    traceHeteroStage('resolve_routing', () => resolveHeteroRouting(deps, ctx, input)),
+    traceHeteroStage('prepare', () =>
+      prepareHeteroRun(deps, ctx, input, operationId, {
+        runsInSandbox: routingPromise.then(
+          (resolved) => resolved.deviceHeteroPlan?.kind === 'sandbox',
+          () => false,
+        ),
+      }),
+    ),
+    routingPromise,
   ]);
   const {
     cliDeviceId,
     cliDeviceWorkspaceId,
     deviceAccessDenied,
     deviceHeteroPlan,
+    poolAssignment,
+    poolFailure,
     remoteDeviceId,
     remoteDeviceUserId,
     remoteDeviceWorkspaceId,
@@ -460,6 +473,8 @@ const dispatchHeteroAgentImpl = async (
       cliDeviceWorkspaceId,
       heteroType,
       heterogeneousProvider,
+      poolAssignment,
+      poolFailure,
       prepared,
     };
     let failure: ExecAgentResult | undefined;
