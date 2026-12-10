@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { AGENT_SHARE_ALLOWED_PROVIDERS } from '@/business/agent-share';
 import { useAgentShareSupported } from '@/business/client/useAgentShareSupported';
 import { ProductLogo } from '@/components/Branding';
+import { ICON_SIZE } from '@/const/iconSize';
 import { CONNECTABLE_PROVIDERS, getConnectableProvider } from '@/features/ConnectAgent/providers';
 import { ExternalAgentIcon } from '@/features/HeterogeneousAgent/clientConfig';
 import { useSelectableChatModels } from '@/hooks/useSelectableChatModels';
@@ -32,7 +33,7 @@ const HARNESS = 'lobehub';
 
 interface AgentDriverSelectProps {
   agentId: string;
-  /** False when something else owns the choice, e.g. a workspace agent. */
+  /** False when the viewer may not edit this agent. */
   canEdit: boolean;
 }
 
@@ -94,6 +95,7 @@ const AgentDriverSelect = memo<AgentDriverSelectProps>(({ agentId, canEdit }) =>
   );
   const heterogeneousProvider = agencyConfig?.heterogeneousProvider;
   const isWorkspaceAgent = useAgentStore(agentByIdSelectors.isWorkspaceAgentById(agentId));
+  const isPrivateAgent = useAgentStore((s) => s.agentMap[agentId]?.visibility === 'private');
   const updateAgentConfigById = useAgentStore((s) => s.updateAgentConfigById);
   const defaults = useUserStore(settingsSelectors.defaultAgentConfig);
   const { isShared } = useAgentShareSupported(agentId);
@@ -170,6 +172,7 @@ const AgentDriverSelect = memo<AgentDriverSelectProps>(({ agentId, canEdit }) =>
         externalAgentId: resolveExternalAgentId(heterogeneousProvider ?? undefined),
         type: heterogeneousProvider?.type,
       },
+      isPrivateAgent,
       isWorkspaceAgent,
       onConfirm: ({ deviceId, externalAgentId, title, type }: ExternalAgentPick) =>
         switchTo({ deviceId, externalAgentId, kind: 'external', type }, title),
@@ -233,7 +236,7 @@ const AgentDriverSelect = memo<AgentDriverSelectProps>(({ agentId, canEdit }) =>
         grid(
           <DriverTile
             disabled={!canEdit}
-            icon={<ProductLogo size={20} style={{ flex: 'none' }} />}
+            icon={<ProductLogo size={ICON_SIZE.xl} style={{ flex: 'none' }} />}
             label={harnessName}
             selected={current === HARNESS}
             onChoose={() => choose(HARNESS)}
@@ -253,7 +256,7 @@ const AgentDriverSelect = memo<AgentDriverSelectProps>(({ agentId, canEdit }) =>
             {CONNECTABLE_PROVIDERS.filter((p) => p.kind === 'external').map((p) => providerTile(p))}
             <DriverTile
               disabled={!canEdit}
-              icon={<ExternalAgentIcon.Avatar size={20} />}
+              icon={<ExternalAgentIcon.Avatar size={ICON_SIZE.xl} />}
               label={t('settingAgent.driver.externalCustom')}
               selected={current === CUSTOM_EXTERNAL_AGENT_TYPE}
               onChoose={() => choose(CUSTOM_EXTERNAL_AGENT_TYPE)}

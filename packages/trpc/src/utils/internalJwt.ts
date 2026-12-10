@@ -43,8 +43,16 @@ export const HETERO_OPERATION_JWT_PURPOSE = 'hetero-operation';
  */
 export type HeteroOperationCapability =
   | 'acceptance:evidence'
+  /** Post the run's own reply through `agentNotify.notify` (external agent runs). */
+  | 'agent:notify'
   | 'caller:act'
   | 'channel:message'
+  /**
+   * Only `channel.postMessage` to the run's Agent's owner (`userId: 'owner'`): what a share
+   * visitor's Channel run gets in place of `channel:message`, so it can pass word to the person
+   * who made the Agent without reaching anyone else.
+   */
+  | 'channel:owner'
   | 'channel:read'
   | 'goal:manage'
   | 'hetero:finish'
@@ -264,6 +272,7 @@ export const validateHeteroOperationClaims = (
     !capabilities.every((capability) =>
       [
         'acceptance:evidence',
+        'agent:notify',
         'caller:act',
         'channel:message',
         'channel:read',
