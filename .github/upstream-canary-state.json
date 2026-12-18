@@ -6,13 +6,13 @@
     "updatedAt": "2026-12-18T18:37:05.670Z"
   },
   "stable": {
-    "lastPublishedTag": "v2.3.9",
-    "lastPublishedSha": "bb31a13c720ee5186e6b67e94fd62360bb175c98",
-    "lastPublishedAt": "2026-12-10T20:31:52.400Z",
-    "updatedAt": "2026-12-10T20:31:52.400Z"
+    "lastPublishedTag": "v2.3.10",
+    "lastPublishedSha": "bbbb2388f04623b10be5111d1602d14301c258c6",
+    "lastPublishedAt": "2026-12-18T22:38:18.044Z",
+    "updatedAt": "2026-12-18T22:38:18.044Z"
   },
-  "lastPublishedTag": "v2.3.11-canary.1",
-  "lastPublishedSha": "31cb5f1eae47910bce96c40c3b80fb3f4f96d20f",
-  "lastPublishedAt": "2026-12-18T18:37:05.670Z",
-  "updatedAt": "2026-12-18T18:37:05.670Z"
+  "lastPublishedTag": "v2.3.10",
+  "lastPublishedSha": "bbbb2388f04623b10be5111d1602d14301c258c6",
+  "lastPublishedAt": "2026-12-18T22:38:18.044Z",
+  "updatedAt": "2026-12-18T22:38:18.044Z"
 }
