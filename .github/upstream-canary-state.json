@@ -1,9 +1,9 @@
 {
   "canary": {
-    "lastPublishedTag": "v2.3.10-canary.2",
-    "lastPublishedSha": "3efc91d0e4d1270f7d291916e14579f3c74860d3",
-    "lastPublishedAt": "2026-12-17T21:31:49.235Z",
-    "updatedAt": "2026-12-17T21:31:49.235Z"
+    "lastPublishedTag": "v2.3.10-canary.3",
+    "lastPublishedSha": "dd1319574ce7f7ff8d358ad3400d3026a63557bc",
+    "lastPublishedAt": "2026-12-18T13:36:22.642Z",
+    "updatedAt": "2026-12-18T13:36:22.642Z"
   },
   "stable": {
     "lastPublishedTag": "v2.3.9",
@@ -11,8 +11,8 @@
     "lastPublishedAt": "2026-12-10T20:31:52.400Z",
     "updatedAt": "2026-12-10T20:31:52.400Z"
   },
-  "lastPublishedTag": "v2.3.10-canary.2",
-  "lastPublishedSha": "3efc91d0e4d1270f7d291916e14579f3c74860d3",
-  "lastPublishedAt": "2026-12-17T21:31:49.235Z",
-  "updatedAt": "2026-12-17T21:31:49.235Z"
+  "lastPublishedTag": "v2.3.10-canary.3",
+  "lastPublishedSha": "dd1319574ce7f7ff8d358ad3400d3026a63557bc",
+  "lastPublishedAt": "2026-12-18T13:36:22.642Z",
+  "updatedAt": "2026-12-18T13:36:22.642Z"
 }
